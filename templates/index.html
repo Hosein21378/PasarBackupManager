@@ -101,6 +101,10 @@
                         <span>🗄️ اجرای میگریشن دیتابیس</span>
                         <span class="text-xs text-gray-400">Alembic</span>
                     </button>
+                    <button onclick="updateTool()" class="w-full bg-blue-950/40 hover:bg-blue-900/50 text-blue-300 py-3 px-4 rounded-xl text-sm font-medium transition border border-blue-900/50 flex items-center justify-between">
+                        <span>⬆️ آپدیت ابزار از گیت‌هاب</span>
+                        <span class="text-xs text-blue-400">GitHub</span>
+                    </button>
                     <button onclick="cleanupTool()" class="w-full bg-red-950/40 hover:bg-red-900/50 text-red-300 py-3 px-4 rounded-xl text-sm font-medium transition border border-red-900/50 flex items-center justify-between">
                         <span>🧹 حذف کامل ابزار از سرور</span>
                         <span class="text-xs text-red-400">Self-Destruct</span>
@@ -226,6 +230,20 @@
                 else throw new Error(data.detail || 'خطا');
             } catch (e) {
                 logMessage('❌ خطا در میگریشن: ' + e.message, 'error');
+            }
+        }
+
+        async function updateTool() {
+            if (!confirm('فایل‌های ابزار از گیت‌هاب دانلود و جایگزین شوند؟ برای اعمال، پنل باید ری‌استارت شود.')) return;
+            logMessage('در حال دریافت آخرین نسخه از گیت‌هاب...', 'info');
+            try {
+                const res = await fetch('/api/update-tool', { method: 'POST' });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'HTTP ' + res.status);
+                logMessage('✅ آپدیت دانلود شد. ' + data.note, 'success');
+                setTimeout(() => location.reload(), 4000);
+            } catch (e) {
+                logMessage('❌ خطا در آپدیت: ' + e.message, 'error');
             }
         }
 

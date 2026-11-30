@@ -36,11 +36,32 @@ async def api_cleanup():
             os.remove("/usr/local/bin/pasar-backup")
         install_dir = Path("/opt/pasar_backup_tool")
         if install_dir.exists():
-            # Schedule removal or remove async
-            pass
+            shutil.rmtree(install_dir)
         return {"status": "cleaned"}
     except Exception as e:
         raise HTTPException(500, str(e))
+
+@app.post("/api/update-tool")
+async def api_update_tool():
+    """Download the latest tool files from GitHub. Takes effect after the panel restarts."""
+    import urllib.request
+    raw = "https://raw.githubusercontent.com/Hosein21378/PasarBackupManager/main"
+    install_dir = Path("/opt/pasar_backup_tool")
+    (install_dir / "templates").mkdir(parents=True, exist_ok=True)
+    try:
+        for fname in ["manager.py", "panel_api.py", "templates/index.html"]:
+            with urllib.request.urlopen(f"{raw}/{fname}", timeout=20) as r:
+                data = r.read()
+            (install_dir / fname).write_bytes(data)
+        os.chmod(install_dir / "manager.py", 0o755)
+        # ponytail: re-exec in place after the response is sent; no process supervisor. Upgrade to systemd restart when available.
+        import threading, sys
+        threading.Timer(1.5, lambda: os.execv(sys.executable, [sys.executable] + sys.argv)).start()
+        return {"status": "updated", "note": "panel is restarting with the new version"}
+    except Exception as e:
+        raise HTTPException(500, f"update failed: {e}")
+
+
 
 DEFAULT_DATA_DIR = Path("/var/lib/pasarguard")
 LOCAL_DIR = Path.cwd()
