@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدیریت پیشرفته بکاپ و ریستور پاسارگارد</title>
+    <script src="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Vazirmatn', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-xl w-full bg-gray-800 rounded-xl shadow-2xl p-8 border border-gray-700">
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500">
+                🛡️ مدیریت بکاپ و ریستور پاسارگارد
+            </h1>
+            <span class="px-3 py-1 bg-green-900 text-green-300 text-xs rounded-full font-medium">نسخه پیشرفته</span>
+        </div>
+
+        <p class="text-gray-400 text-sm mb-6">
+            از طریق این پنل می‌توانید فایل پشتیبان (tar.gz) خود را آپلود کنید تا به صورت خودکار JWT، توکن‌ها و میگریشن‌های دیتابیس هماهنگ شده و ریستور انجام شود.
+        </p>
+
+        <!-- Upload Form -->
+        <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-300 mb-2">انتخاب فایل پشتیبان (.tar.gz)</label>
+            <div class="flex items-center justify-center w-full">
+                <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-600 border-dashed rounded-lg cursor-pointer bg-gray-700 hover:bg-gray-600 transition">
+                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                        <svg class="w-8 h-8 mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                        <p id="file-label" class="mb-2 text-sm text-gray-300"><span class="font-semibold">کلیک کنید</span> یا فایل را اینجا رها کنید</p>
+                        <p class="text-xs text-gray-400">tar.gz پشتیبان</p>
+                    </div>
+                    <input id="backup-file" type="file" class="hidden" accept=".tar.gz" />
+                </label>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex gap-4 mb-6">
+            <button id="upload-btn" onclick="uploadAndRestore()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition shadow-lg flex items-center justify-center gap-2">
+                <span>🚀 آپلود و ریستور خودکار</span>
+            </button>
+            <button id="cleanup-btn" onclick="cleanupTool()" class="bg-red-600 hover:bg-red-700 text-white font-medium py-3 px-4 rounded-lg transition shadow-lg flex items-center justify-center gap-2">
+                <span>🧹 حذف ابزار از سرور</span>
+            </button>
+        </div>
+
+        <!-- Progress / Status Box -->
+        <div id="status-box" class="hidden p-4 rounded-lg bg-gray-900 border border-gray-700 text-sm">
+            <div id="status-text" class="font-medium">در حال پردازش...</div>
+            <div id="status-sub" class="text-gray-400 text-xs mt-1">لطفاً صبر کنید...</div>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('backup-file');
+        const fileLabel = document.getElementById('file-label');
+        const statusBox = document.getElementById('status-box');
+        const statusText = document.getElementById('status-text');
+        const statusSub = document.getElementById('status-sub');
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                fileLabel.innerHTML = `<span class="text-green-400 font-semibold">${e.target.files[0].name}</span>`;
+            }
+        });
+
+        async function uploadAndRestore() {
+            const file = fileInput.files[0];
+            if (!file) {
+                alert('لطفاً ابتدا یک فایل بکاپ انتخاب کنید.');
+                return;
+            }
+
+            statusBox.classList.remove('hidden');
+            statusText.innerText = 'در حال آپلود فایل پشتیبان...';
+            statusSub.innerText = 'این کار ممکن است چند لحظه طول بکشد.';
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const res = await fetch('/api/upload-backup', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                if (!res.ok) throw new Error(data.detail || 'خطا در آپلود فایل');
+
+                statusText.innerText = 'آپلود موفق! در حال آغاز ریستور و همگام‌سازی...';
+                statusSub.innerText = 'بازسازی دیتابیس، آپدیت JWT و ری‌استارت سرویس‌ها...';
+
+                const formRestore = new FormData();
+                formRestore.append('filename', data.filename);
+
+                const resRestore = await fetch('/api/trigger-restore', {
+                    method: 'POST',
+                    body: formRestore
+                });
+                const dataRestore = await resRestore.json();
+
+                if (!resRestore.ok) throw new Error(dataRestore.detail || 'خطا در ریستور');
+
+                statusText.innerText = '✅ ریستور با موفقیت کامل انجام شد!';
+                statusSub.innerText = 'تمام توکن‌ها، تنظیمات و دیتابیس با موفقیت هماهنگ شدند.';
+                statusBox.classList.remove('border-gray-700', 'border-red-500');
+                statusBox.classList.add('border-green-500', 'bg-green-950');
+
+            } catch (err) {
+                statusText.innerText = '❌ خطا در عملیات!';
+                statusSub.innerText = err.message;
+                statusBox.classList.remove('border-gray-700', 'border-green-500');
+                statusBox.classList.add('border-red-500', 'bg-red-950');
+            }
+        }
+
+        async function cleanupTool() {
+            if (!confirm('آیا از حذف کامل ابزار از روی سرور اطمینان دارید؟')) return;
+            
+            statusBox.classList.remove('hidden');
+            statusText.innerText = 'در حال حذف ابزار از سرور...';
+            statusSub.innerText = 'پاکسازی فایل‌ها و اسکریپت‌ها...';
+
+            try {
+                const res = await fetch('/api/cleanup', { method: 'POST' });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'خطا در حذف');
+
+                statusText.innerText = '🗑️ ابزار با موفقیت از روی سرور حذف شد.';
+                statusSub.innerText = 'تمام فایل‌ها پاکسازی شدند.';
+            } catch (err) {
+                statusText.innerText = '❌ خطا در حذف!';
+                statusSub.innerText = err.message;
+            }
+        }
+    </script>
+</body>
+</html>
