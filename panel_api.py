@@ -56,15 +56,28 @@ async def api_update_tool():
                 data = r.read()
             (install_dir / fname).write_bytes(data)
         os.chmod(install_dir / "manager.py", 0o755)
-        import sys, subprocess
-        # Spawn a new instance and exit this one
-        subprocess.Popen([sys.executable] + sys.argv, start_new_session=True)
-        def do_exit():
-            import time
-            time.sleep(0.5)
-            os._exit(0)
-        threading.Thread(target=do_exit, daemon=True).start()
-        return {"status": "updated", "note": "پنل با موفقیت آپدیت شد و در حال راه‌اندازی مجدد است"}
+        # Detached supervisor: write files, then kill current process and start fresh (avoids port-rebind race)
+        import subprocess, tempfile
+        restart_sh = install_dir / "restart_panel.sh"
+        restart_sh.write_text(f"""#!/bin/bash
+set -e
+INSTALL_DIR="{install_dir}"
+sleep 1
+if [ -f "$INSTALL_DIR/panel.pid" ]; then
+    OLD=$(cat "$INSTALL_DIR/panel.pid")
+    kill "$OLD" 2>/dev/null || true
+    sleep 2
+    kill -9 "$OLD" 2>/dev/null || true
+fi
+cd "$INSTALL_DIR"
+nohup python3 panel_api.py > "$INSTALL_DIR/panel.log" 2>&1 &
+echo $! > "$INSTALL_DIR/panel.pid"
+""")
+        os.chmod(restart_sh, 0o755)
+        with open(install_dir / "panel.pid", "w") as f:
+            f.write(str(os.getpid()))
+        subprocess.Popen(["bash", str(restart_sh)], start_new_session=True)
+        return {"status": "updated", "note": "پنل آپدیت شد و در حال راه‌اندازی مجدد است"}
     except Exception as e:
         raise HTTPException(500, f"update failed: {e}")
 
