@@ -3,138 +3,241 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مدیریت پیشرفته بکاپ و ریستور پاسارگارد</title>
+    <title>پنل مدیریت پیشرفته پاسارگارد | PasarGuard Manager</title>
     <script src="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Vazirmatn', sans-serif; }
     </style>
 </head>
-<body class="bg-gray-900 text-gray-100 min-h-screen flex items-center justify-center p-4">
-    <div class="max-w-xl w-full bg-gray-800 rounded-xl shadow-2xl p-8 border border-gray-700">
-        <div class="flex items-center justify-between mb-6">
-            <h1 class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500">
-                🛡️ مدیریت بکاپ و ریستور پاسارگارد
-            </h1>
-            <span class="px-3 py-1 bg-green-900 text-green-300 text-xs rounded-full font-medium">نسخه پیشرفته</span>
-        </div>
-
-        <p class="text-gray-400 text-sm mb-6">
-            از طریق این پنل می‌توانید فایل پشتیبان (tar.gz) خود را آپلود کنید تا به صورت خودکار JWT، توکن‌ها و میگریشن‌های دیتابیس هماهنگ شده و ریستور انجام شود.
-        </p>
-
-        <!-- Upload Form -->
-        <div class="mb-6">
-            <label class="block text-sm font-medium text-gray-300 mb-2">انتخاب فایل پشتیبان (.tar.gz)</label>
-            <div class="flex items-center justify-center w-full">
-                <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-600 border-dashed rounded-lg cursor-pointer bg-gray-700 hover:bg-gray-600 transition">
-                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
-                        <svg class="w-8 h-8 mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
-                        <p id="file-label" class="mb-2 text-sm text-gray-300"><span class="font-semibold">کلیک کنید</span> یا فایل را اینجا رها کنید</p>
-                        <p class="text-xs text-gray-400">tar.gz پشتیبان</p>
-                    </div>
-                    <input id="backup-file" type="file" class="hidden" accept=".tar.gz" />
-                </label>
+<body class="bg-gray-950 text-gray-100 min-h-screen flex flex-col justify-between">
+    <!-- Top Navbar -->
+    <header class="border-b border-gray-800 bg-gray-900/50 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-green-500 flex items-center justify-center font-bold text-xl shadow-lg">PG</div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">پاسارگارد مَنجر</h1>
+                    <p class="text-xs text-gray-400">مدیریت پیشرفته بکاپ، ریستور و نودها</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="server-status" class="px-3 py-1 bg-green-950 border border-green-800 text-green-400 text-xs rounded-full flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                    سرور آنلاین
+                </span>
             </div>
         </div>
+    </header>
 
-        <!-- Actions -->
-        <div class="flex gap-4 mb-6">
-            <button id="upload-btn" onclick="uploadAndRestore()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition shadow-lg flex items-center justify-center gap-2">
-                <span>🚀 آپلود و ریستور خودکار</span>
-            </button>
-            <button id="cleanup-btn" onclick="cleanupTool()" class="bg-red-600 hover:bg-red-700 text-white font-medium py-3 px-4 rounded-lg transition shadow-lg flex items-center justify-center gap-2">
-                <span>🧹 حذف ابزار از سرور</span>
-            </button>
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-6 py-10 w-full grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- Left 2 Cols: Actions & Operations -->
+        <div class="md:col-span-2 space-y-6">
+            
+            <!-- Card 1: Restore / Upload Backup -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                <h2 class="text-xl font-bold mb-2 flex items-center gap-2">
+                    <span>📦</span> بازگردانی (Restore) پشتیبان
+                </h2>
+                <p class="text-gray-400 text-sm mb-6">
+                    فایل پشتیبان `tar.gz` را آپلود کنید. ابزار به طور خودکار دیتابیس را استخراج، توکن‌های JWT و متغیرهای `.env` را همگام‌سازی، میگریشن‌های Alembic را اجرا و سرویس‌ها را ری‌استارت می‌کند.
+                </p>
+
+                <!-- Drag & Drop Upload Zone -->
+                <div class="mb-6">
+                    <label class="flex flex-col items-center justify-center w-full h-40 border-2 border-gray-700 border-dashed rounded-xl cursor-pointer bg-gray-800/50 hover:bg-gray-800 hover:border-blue-500 transition duration-300">
+                        <div class="flex flex-col items-center justify-center pt-5 pb-6 px-4 text-center">
+                            <svg class="w-12 h-12 mb-3 text-blue-400 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                            <p id="file-label" class="mb-1 text-sm text-gray-200 font-medium"><span class="text-blue-400">کلیک کنید</span> یا فایل پشتیبان را رها کنید</p>
+                            <p class="text-xs text-gray-400">پشتیبانی از فایل‌های `.tar.gz` پاسارگارد</p>
+                        </div>
+                        <input id="backup-file" type="file" class="hidden" accept=".tar.gz" />
+                    </label>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap gap-4">
+                    <button onclick="uploadAndRestore()" class="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium py-3 px-6 rounded-xl transition shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2">
+                        <span>🚀 شروع ریستور خودکار</span>
+                    </button>
+                    <button onclick="createBackup()" class="bg-gray-800 hover:bg-gray-700 text-gray-200 font-medium py-3 px-6 rounded-xl transition border border-gray-700 flex items-center justify-center gap-2">
+                        <span>💾 دریافت بکاپ جدید</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 2: Terminal / Logs Output -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-base flex items-center gap-2">
+                        <span>📋</span> گزارش وضعیت و لاگ‌ها (Live Logs)
+                    </h3>
+                    <button onclick="clearLogs()" class="text-xs text-gray-400 hover:text-gray-200 bg-gray-800 px-3 py-1 rounded-lg border border-gray-700">پاکسازی</button>
+                </div>
+                <div id="status-box" class="bg-gray-950 border border-gray-800 rounded-xl p-4 font-mono text-xs h-40 overflow-y-auto space-y-2 text-gray-300">
+                    <div class="text-gray-500">[SYSTEM] آماده‌به‌کار. منتظر دستور یا آپلود فایل پشتیبان...</div>
+                </div>
+            </div>
+
         </div>
 
-        <!-- Progress / Status Box -->
-        <div id="status-box" class="hidden p-4 rounded-lg bg-gray-900 border border-gray-700 text-sm">
-            <div id="status-text" class="font-medium">در حال پردازش...</div>
-            <div id="status-sub" class="text-gray-400 text-xs mt-1">لطفاً صبر کنید...</div>
-        </div>
-    </div>
+        <!-- Right Col: System Stats & Quick Actions -->
+        <div class="space-y-6">
+            
+            <!-- Quick Actions -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl space-y-4">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <span>⚡</span> ابزارها و مدیریت سریع
+                </h3>
+                <div class="space-y-3">
+                    <button onclick="restartDocker()" class="w-full bg-gray-800 hover:bg-gray-700 text-gray-200 py-3 px-4 rounded-xl text-sm font-medium transition border border-gray-700 flex items-center justify-between">
+                        <span>🔄 ری‌استارت سرویس‌ها (Docker)</span>
+                        <span class="text-xs text-gray-400">Docker Compose</span>
+                    </button>
+                    <button onclick="runMigrations()" class="w-full bg-gray-800 hover:bg-gray-700 text-gray-200 py-3 px-4 rounded-xl text-sm font-medium transition border border-gray-700 flex items-center justify-between">
+                        <span>🗄️ اجرای میگریشن دیتابیس</span>
+                        <span class="text-xs text-gray-400">Alembic</span>
+                    </button>
+                    <button onclick="cleanupTool()" class="w-full bg-red-950/40 hover:bg-red-900/50 text-red-300 py-3 px-4 rounded-xl text-sm font-medium transition border border-red-900/50 flex items-center justify-between">
+                        <span>🧹 حذف کامل ابزار از سرور</span>
+                        <span class="text-xs text-red-400">Self-Destruct</span>
+                    </button>
+                </div>
+            </div>
 
+            <!-- Server Info Card -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl space-y-3">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <span>📊</span> وضعیت سیستم
+                </h3>
+                <div class="text-sm space-y-2 text-gray-300">
+                    <div class="flex justify-between py-1 border-b border-gray-800">
+                        <span class="text-gray-400">نسخه ابزار:</span>
+                        <span class="font-semibold text-blue-400">v3.0 Pro Dashboard</span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-gray-800">
+                        <span class="text-gray-400">مسیر دیتابیس:</span>
+                        <span class="font-mono text-xs text-gray-300">/var/lib/pasarguard</span>
+                    </div>
+                    <div class="flex justify-between py-1">
+                        <span class="text-gray-400">وضعیت JWT:</span>
+                        <span class="text-green-400 font-semibold">همگام‌سازی خودکار فعال</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800 py-6 text-center text-xs text-gray-500">
+        PasarGuard Advanced Backup & Restore Manager &bull; طراحی شده برای مدیریت حرفه‌ای نودها
+    </footer>
+
+    <!-- JavaScript Logic -->
     <script>
         const fileInput = document.getElementById('backup-file');
         const fileLabel = document.getElementById('file-label');
         const statusBox = document.getElementById('status-box');
-        const statusText = document.getElementById('status-text');
-        const statusSub = document.getElementById('status-sub');
+
+        function logMessage(msg, type = 'info') {
+            const time = new Date().toLocaleTimeString();
+            let color = 'text-gray-300';
+            if (type === 'success') color = 'text-green-400 font-semibold';
+            if (type === 'error') color = 'text-red-400 font-semibold';
+            if (type === 'warn') color = 'text-yellow-400';
+
+            statusBox.innerHTML += `<div class="${color}">[${time}] ${msg}</div>`;
+            statusBox.scrollTop = statusBox.scrollHeight;
+        }
+
+        function clearLogs() {
+            statusBox.innerHTML = '<div class="text-gray-500">[SYSTEM] گزارش پاکسازی شد.</div>';
+        }
 
         fileInput.addEventListener('change', (e) => {
             if (e.target.files.length > 0) {
-                fileLabel.innerHTML = `<span class="text-green-400 font-semibold">${e.target.files[0].name}</span>`;
+                fileLabel.innerHTML = `<span class="text-blue-400 font-bold">${e.target.files[0].name}</span> آماده آپلود`;
+                logMessage(`فایل ${e.target.files[0].name} انتخاب شد.`, 'info');
             }
         });
 
         async function uploadAndRestore() {
             const file = fileInput.files[0];
             if (!file) {
-                alert('لطفاً ابتدا یک فایل بکاپ انتخاب کنید.');
+                alert('لطفاً ابتدا فایل پشتیبان (.tar.gz) را انتخاب کنید.');
                 return;
             }
 
-            statusBox.classList.remove('hidden');
-            statusText.innerText = 'در حال آپلود فایل پشتیبان...';
-            statusSub.innerText = 'این کار ممکن است چند لحظه طول بکشد.';
-
+            logMessage('در حال آپلود فایل پشتیبان به سرور...', 'info');
             const formData = new FormData();
             formData.append('file', file);
 
             try {
-                const res = await fetch('/api/upload-backup', {
-                    method: 'POST',
-                    body: formData
-                });
+                const res = await fetch('/api/upload-backup', { method: 'POST', body: formData });
                 const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'خطا در آپلود');
 
-                if (!res.ok) throw new Error(data.detail || 'خطا در آپلود فایل');
-
-                statusText.innerText = 'آپلود موفق! در حال آغاز ریستور و همگام‌سازی...';
-                statusSub.innerText = 'بازسازی دیتابیس، آپدیت JWT و ری‌استارت سرویس‌ها...';
+                logMessage(`فایل با موفقیت آپلود شد: ${data.filename}`, 'success');
+                logMessage('آغاز فرآیند ریستور، همگام‌سازی JWT و میگریشن...', 'info');
 
                 const formRestore = new FormData();
                 formRestore.append('filename', data.filename);
 
-                const resRestore = await fetch('/api/trigger-restore', {
-                    method: 'POST',
-                    body: formRestore
-                });
+                const resRestore = await fetch('/api/trigger-restore', { method: 'POST', body: formRestore });
                 const dataRestore = await resRestore.json();
-
                 if (!resRestore.ok) throw new Error(dataRestore.detail || 'خطا در ریستور');
 
-                statusText.innerText = '✅ ریستور با موفقیت کامل انجام شد!';
-                statusSub.innerText = 'تمام توکن‌ها، تنظیمات و دیتابیس با موفقیت هماهنگ شدند.';
-                statusBox.classList.remove('border-gray-700', 'border-red-500');
-                statusBox.classList.add('border-green-500', 'bg-green-950');
-
+                logMessage('✅ ریستور با موفقیت کامل انجام شد! تمام توکن‌ها هماهنگ شدند.', 'success');
+                alert('ریستور و همگام‌سازی با موفقیت انجام شد!');
             } catch (err) {
-                statusText.innerText = '❌ خطا در عملیات!';
-                statusSub.innerText = err.message;
-                statusBox.classList.remove('border-gray-700', 'border-green-500');
-                statusBox.classList.add('border-red-500', 'bg-red-950');
+                logMessage(`❌ خطا: ${err.message}`, 'error');
+                alert('خطا: ' + err.message);
+            }
+        }
+
+        async function createBackup() {
+            logMessage('برای ایجاد بکاپ از دستور ترمینال زیر استفاده کنید:\npasar-backup backup', 'warn');
+            alert('دستور ایجاد بکاپ در ترمینال:\npasar-backup backup');
+        }
+
+        async function restartDocker() {
+            if (!confirm('آیا سرویس‌های Docker ری‌استارت شوند؟')) return;
+            logMessage('درخواست ری‌استارت سرویس‌ها ارسال شد...', 'info');
+            try {
+                const res = await fetch('/api/docker-restart', { method: 'POST' });
+                const data = await res.json();
+                if (res.ok) logMessage('✅ سرویس‌های داکر با موفقیت ری‌استارت شدند.', 'success');
+                else throw new Error(data.detail || 'خطا');
+            } catch (e) {
+                logMessage('❌ خطا در ری‌استارت داکر: ' + e.message, 'error');
+            }
+        }
+
+        async function runMigrations() {
+            logMessage('در حال اجرای میگریشن‌های دیتابیس (Alembic)...', 'info');
+            try {
+                const res = await fetch('/api/migrate', { method: 'POST' });
+                const data = await res.json();
+                if (res.ok) logMessage('✅ میگریشن‌ها با موفقیت اعمال شدند.', 'success');
+                else throw new Error(data.detail || 'خطا');
+            } catch (e) {
+                logMessage('❌ خطا در میگریشن: ' + e.message, 'error');
             }
         }
 
         async function cleanupTool() {
-            if (!confirm('آیا از حذف کامل ابزار از روی سرور اطمینان دارید؟')) return;
-            
-            statusBox.classList.remove('hidden');
-            statusText.innerText = 'در حال حذف ابزار از سرور...';
-            statusSub.innerText = 'پاکسازی فایل‌ها و اسکریپت‌ها...';
-
+            if (!confirm('⚠️ هشدار: آیا از حذف کامل ابزار و اسکریپت‌ها از روی سرور اطمینان دارید؟')) return;
+            logMessage('درخواست حذف ابزار از روی سرور...', 'warn');
             try {
                 const res = await fetch('/api/cleanup', { method: 'POST' });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.detail || 'خطا در حذف');
-
-                statusText.innerText = '🗑️ ابزار با موفقیت از روی سرور حذف شد.';
-                statusSub.innerText = 'تمام فایل‌ها پاکسازی شدند.';
-            } catch (err) {
-                statusText.innerText = '❌ خطا در حذف!';
-                statusSub.innerText = err.message;
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                logMessage('🗑️ ابزار از روی سرور پاکسازی شد.', 'success');
+            } catch (e) {
+                logMessage('❌ خطا در پاکسازی: ' + e.message, 'error');
             }
         }
     </script>

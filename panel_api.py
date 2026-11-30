@@ -139,6 +139,28 @@ async def list_nodes():
     """Placeholder: list registered worker nodes (for NATS integration)."""
     return {"nodes": []}
 
+@app.post("/api/docker-restart")
+async def api_docker_restart():
+    """Restart docker compose services in the panel directory."""
+    if not Path("docker-compose.yml").exists():
+        raise HTTPException(404, "docker-compose.yml not found in working directory")
+    try:
+        run_cmd("docker compose down && docker compose up -d")
+        return {"status": "restarted"}
+    except Exception as e:
+        raise HTTPException(500, str(e))
+
+@app.post("/api/migrate")
+async def api_migrate():
+    """Run Alembic migrations to head."""
+    if not Path("alembic.ini").exists():
+        raise HTTPException(404, "alembic.ini not found in working directory")
+    try:
+        run_cmd("uv run alembic upgrade head")
+        return {"status": "migrated"}
+    except Exception as e:
+        raise HTTPException(500, str(e))
+
 @app.get("/install.sh")
 async def get_installer():
     """Serve install script locally so Iran servers can download it without GitHub sanctions."""
