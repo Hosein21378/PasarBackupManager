@@ -43,23 +43,25 @@ async def api_cleanup():
 
 @app.post("/api/update-tool")
 async def api_update_tool():
-    """Download the latest tool files from GitHub. Takes effect after the panel restarts."""
-    import urllib.request
-    raw = "https://raw.githubusercontent.com/Hosein21378/PasarBackupManager/main"
+    """Download the latest tool files from GitHub with cache-busting timestamp."""
+    import urllib.request, time
+    ts = int(time.time())
+    raw = f"https://raw.githubusercontent.com/Hosein21378/PasarBackupManager/main"
     install_dir = Path("/opt/pasar_backup_tool")
     (install_dir / "templates").mkdir(parents=True, exist_ok=True)
     try:
         for fname in ["manager.py", "panel_api.py", "templates/index.html"]:
-            with urllib.request.urlopen(f"{raw}/{fname}", timeout=20) as r:
+            url = f"{raw}/{fname}?t={ts}"
+            with urllib.request.urlopen(url, timeout=20) as r:
                 data = r.read()
             (install_dir / fname).write_bytes(data)
         os.chmod(install_dir / "manager.py", 0o755)
-        # ponytail: re-exec in place after the response is sent; no process supervisor. Upgrade to systemd restart when available.
         import threading, sys
         threading.Timer(1.5, lambda: os.execv(sys.executable, [sys.executable] + sys.argv)).start()
-        return {"status": "updated", "note": "panel is restarting with the new version"}
+        return {"status": "updated", "note": "پنل با موفقیت به روز شد و در حال راه اندازی مجدد است"}
     except Exception as e:
         raise HTTPException(500, f"update failed: {e}")
+
 
 
 
