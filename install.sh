@@ -26,22 +26,24 @@ fi
 # Create symlink for easy CLI usage
 sudo ln -sf "$INSTALL_DIR/manager.py" /usr/local/bin/pasar-backup
 
-# Get server IP
-SERVER_IP=$(curl -s ifconfig.me || hostname -I | awk '{print $1}')
+# Get server IP safely
+SERVER_IP=$(curl -s --connect-timeout 3 ifconfig.me || hostname -I | awk '{print $1}')
+[ -z "$SERVER_IP" ] && SERVER_IP="YOUR_SERVER_IP"
+
+# Automatically start panel via nohup so user doesn't even need manual start
+nohup python3 "$INSTALL_DIR/panel_api.py" > "$INSTALL_DIR/panel.log" 2>&1 &
+sleep 1
 
 echo ""
 echo "======================================================"
-echo " ✅ نصب با موفقیت انجام شد!"
+echo " ✅ نصب و راه‌اندازی پنل با موفقیت انجام شد!"
 echo "======================================================"
 echo " 📂 مسیر نصب: $INSTALL_DIR"
 echo " 🛠️ دستور مدیریت CLI:"
 echo "    pasar-backup backup [-o backup.tar.gz]"
 echo "    pasar-backup restore backup.tar.gz [--cleanup]"
 echo ""
-echo " 🌐 پنل تحت وب پیشرفته:"
-echo "    برای اجرا دستور زیر را بزنید:"
-echo "    python3 $INSTALL_DIR/panel_api.py --port 8080"
-echo ""
+echo " 🌐 پنل تحت وب به صورت خودکار در پس‌زمینه اجرا شد!"
 echo "    🔗 لینک ورود به پنل تحت وب:"
 echo "    http://$SERVER_IP:8080"
 echo "======================================================"
