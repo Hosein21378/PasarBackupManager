@@ -56,9 +56,15 @@ async def api_update_tool():
                 data = r.read()
             (install_dir / fname).write_bytes(data)
         os.chmod(install_dir / "manager.py", 0o755)
-        import threading, sys
-        threading.Timer(1.5, lambda: os.execv(sys.executable, [sys.executable] + sys.argv)).start()
-        return {"status": "updated", "note": "پنل با موفقیت به روز شد و در حال راه اندازی مجدد است"}
+        import sys, subprocess
+        # Spawn a new instance and exit this one
+        subprocess.Popen([sys.executable] + sys.argv, start_new_session=True)
+        def do_exit():
+            import time
+            time.sleep(0.5)
+            os._exit(0)
+        threading.Thread(target=do_exit, daemon=True).start()
+        return {"status": "updated", "note": "پنل با موفقیت آپدیت شد و در حال راه‌اندازی مجدد است"}
     except Exception as e:
         raise HTTPException(500, f"update failed: {e}")
 
