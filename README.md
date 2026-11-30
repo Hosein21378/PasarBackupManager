@@ -13,12 +13,16 @@ A robust, complete solution for managing backups, fixing token/JWT mismatches up
 
 ---
 
-## Quick Installation (One-Line)
+## Installation on Iran Servers (Bypassing GitHub Sanctions)
+
+Since GitHub is restricted/sanctioned on Iranian server datacenters, you can host and install the tool directly from your own central panel server using a self-hosted one-line installer:
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/YourRepo/PasarBackupManager/main/install.sh)
+bash <(curl -fsSL http://YOUR_PANEL_IP:8080/install.sh)
 ```
-*(Or install locally from the cloned directory)*
+
+And update `install.sh` if needed to pull from your local panel domain/IP instead of GitHub.
+
 
 ---
 

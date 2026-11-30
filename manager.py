@@ -77,6 +77,18 @@ def reconcile_jwt_and_secrets():
                 f.write(f"\nJWT_SECRET_KEY={new_secret}\n")
         info("Updated .env with synchronized JWT secret.")
 
+def cleanup_self(install_dir: str = "/opt/pasar_backup_tool"):
+    """Self-destruct / remove script and installation files from the server after task completion."""
+    info("Cleaning up and removing tool files from server...")
+    try:
+        if Path("/usr/local/bin/pasar-backup").exists():
+            os.remove("/usr/local/bin/pasar-backup")
+        if Path(install_dir).exists():
+            shutil.rmtree(install_dir)
+        info("Cleanup completed successfully. All tool files removed.")
+    except Exception as e:
+        error(f"Cleanup error: {e}")
+
 def cmd_backup(args):
     backup_path = Path(args.output or f"pasarguard_backup_{datetime_tag()}.tar.gz")
     info(f"Creating backup archive: {backup_path}")
@@ -93,6 +105,8 @@ def cmd_backup(args):
             tar.add(f, arcname=f.name)
             
     info(f"Backup successfully created at: {backup_path.absolute()}")
+    if args.cleanup:
+        cleanup_self()
     return backup_path
 
 def datetime_tag():
@@ -153,6 +167,8 @@ def cmd_restore(args):
         info("Docker compose restarted successfully.")
     
     info("Restore completed successfully! All tokens and login keys are now synchronized.")
+    if args.cleanup:
+        cleanup_self()
 
 def main():
     import sys
@@ -161,10 +177,12 @@ def main():
     
     p_backup = subparsers.add_parser("backup", help="Create full backup")
     p_backup.add_argument("-o", "--output", help="Output archive path")
+    p_backup.add_argument("--cleanup", action="store_true", help="Remove tool and script files after task completion")
     p_backup.set_defaults(func=cmd_backup)
     
     p_restore = subparsers.add_parser("restore", help="Restore backup and fix JWT/secret mismatch")
     p_restore.add_argument("archive", help="Path to backup tar.gz archive")
+    p_restore.add_argument("--cleanup", action="store_true", help="Remove tool and script files after task completion")
     p_restore.set_defaults(func=cmd_restore)
     
     args = parser.parse_args()

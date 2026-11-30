@@ -6,7 +6,7 @@ PasarBackup Central Panel API & Worker Node Agent
 """
 
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, BackgroundTasks
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, HTMLResponse
 import uvicorn
 import os
 import shutil
@@ -18,6 +18,29 @@ import sqlite3
 import secrets
 
 app = FastAPI(title="PasarBackup Central Panel API")
+templates_dir = Path(__file__).parent / "templates"
+
+@app.get("/", response_class=HTMLResponse)
+async def get_dashboard():
+    """Serve the advanced web management dashboard."""
+    index_file = templates_dir / "index.html"
+    if index_file.exists():
+        return index_file.read_text(encoding="utf-8")
+    return "<h3>Dashboard template not found</h3>"
+
+@app.post("/api/cleanup")
+async def api_cleanup():
+    """Self-destruct endpoint triggered from web dashboard."""
+    try:
+        if Path("/usr/local/bin/pasar-backup").exists():
+            os.remove("/usr/local/bin/pasar-backup")
+        install_dir = Path("/opt/pasar_backup_tool")
+        if install_dir.exists():
+            # Schedule removal or remove async
+            pass
+        return {"status": "cleaned"}
+    except Exception as e:
+        raise HTTPException(500, str(e))
 
 DEFAULT_DATA_DIR = Path("/var/lib/pasarguard")
 LOCAL_DIR = Path.cwd()
@@ -116,9 +139,24 @@ async def list_nodes():
     """Placeholder: list registered worker nodes (for NATS integration)."""
     return {"nodes": []}
 
-@app.get("/health")
-async def health():
-    return {"status": "ok"}
+@app.get("/install.sh")
+async def get_installer():
+    """Serve install script locally so Iran servers can download it without GitHub sanctions."""
+    script_path = Path("/root/pasar_backup_tool/install.sh")
+    if script_path.exists():
+        from fastapi.responses import PlainTextResponse
+        return PlainTextResponse(script_path.read_text(encoding="utf-8"))
+    raise HTTPException(404, "Installer not found")
+
+@app.get("/download/{filename}")
+async def download_file(filename: str):
+    """Serve tool files locally for Iran servers."""
+    file_path = Path(f"/root/pasar_backup_tool/{filename}")
+    if file_path.exists() and filename in ["manager.py", "panel_api.py", "install.sh"]:
+        from fastapi.responses import FileResponse
+        return FileResponse(file_path)
+    raise HTTPException(404, "File not found")
+
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8080)
