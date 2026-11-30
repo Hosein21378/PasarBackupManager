@@ -51,9 +51,7 @@
             <button onclick="updateTool()" class="bg-gray-800/60 hover:bg-gray-800 text-gray-200 border border-gray-700/60 text-xs font-medium py-2 px-3.5 rounded-xl transition">
                 <span>⬆️ آپدیت</span>
             </button>
-            <button onclick="cleanupTool()" class="bg-rose-950/30 hover:bg-rose-950/60 text-rose-400 border border-rose-900/40 text-xs font-medium py-2 px-3.5 rounded-xl transition">
-                <span>🧹 پاکسازی</span>
-            </button>
+
         </div>
     </header>
 
@@ -273,18 +271,6 @@
             }
         }
 
-        async function cleanupTool() {
-            if (!confirm('⚠️ هشدار: آیا از حذف کامل ابزار از روی سرور اطمینان دارید؟')) return;
-            logMessage('در حال پاکسازی ابزار از سرور...', 'warn');
-            try {
-                const res = await fetch('/api/cleanup', { method: 'POST' });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                logMessage('🗑️ ابزار با موفقیت از روی سرور حذف شد.', 'success');
-                alert('ابزار از روی سرور حذف شد.');
-            } catch (e) {
-                logMessage('❌ خطا در پاکسازی: ' + e.message, 'error');
-            }
-        }
     </script>
 </body>
 </html>
