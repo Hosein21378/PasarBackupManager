@@ -5,20 +5,22 @@ echo "=== Installing PasarBackup & Restore Manager ==="
 INSTALL_DIR="/opt/pasar_backup_tool"
 sudo mkdir -p "$INSTALL_DIR"
 
-# Download from local panel (bypasses GitHub sanctions on Iran servers)
-PANEL_BASE="${PASAR_PANEL_BASE:-http://YOUR_PANEL_IP:8080}"
-echo "Downloading from panel: $PANEL_BASE"
+GITHUB_RAW="https://raw.githubusercontent.com/Hosein21378/PasarBackupManager/main"
 
-curl -fsSL "$PANEL_BASE/install.sh" | bash -s -- --install-dir "$INSTALL_DIR" 2>/dev/null || {
-    # Fallback: direct file downloads
-    curl -fsSL "$PANEL_BASE/download/install.sh" -o /tmp/pg_install.sh
-    curl -fsSL "$PANEL_BASE/download/manager.py" -o /tmp/manager.py
-    curl -fsSL "$PANEL_BASE/download/panel_api.py" -o /tmp/panel_api.py
-    sudo cp /tmp/pg_install.sh "$INSTALL_DIR/install.sh"
-    sudo cp /tmp/manager.py "$INSTALL_DIR/manager.py"
-    sudo cp /tmp/panel_api.py "$INSTALL_DIR/panel_api.py"
-    sudo chmod +x "$INSTALL_DIR/install.sh" "$INSTALL_DIR/manager.py"
-}
+echo "Attempting installation from GitHub (Foreign Server Mode)..."
+if curl -fsSL "$GITHUB_RAW/manager.py" -o "$INSTALL_DIR/manager.py" 2>/dev/null; then
+    curl -fsSL "$GITHUB_RAW/panel_api.py" -o "$INSTALL_DIR/panel_api.py"
+    curl -fsSL "$GITHUB_RAW/templates/index.html" -o "$INSTALL_DIR/templates/index.html" 2>/dev/null || mkdir -p "$INSTALL_DIR/templates"
+    curl -fsSL "$GITHUB_RAW/templates/index.html" -o "$INSTALL_DIR/templates/index.html"
+    sudo chmod +x "$INSTALL_DIR/manager.py"
+    echo "Successfully installed directly from GitHub!"
+else
+    echo "GitHub unreachable (Iran Server Mode). Falling back to Central Panel / Local..."
+    PANEL_BASE="${PASAR_PANEL_BASE:-http://YOUR_PANEL_IP:8080}"
+    curl -fsSL "$PANEL_BASE/download/manager.py" -o "$INSTALL_DIR/manager.py"
+    curl -fsSL "$PANEL_BASE/download/panel_api.py" -o "$INSTALL_DIR/panel_api.py"
+    sudo chmod +x "$INSTALL_DIR/manager.py"
+fi
 
 # Create symlink for easy CLI usage
 sudo ln -sf "$INSTALL_DIR/manager.py" /usr/local/bin/pasar-backup
@@ -26,7 +28,4 @@ sudo ln -sf "$INSTALL_DIR/manager.py" /usr/local/bin/pasar-backup
 echo "=== Installation Completed Successfully! ==="
 echo "Usage:"
 echo "  pasar-backup backup [-o backup.tar.gz]"
-echo "  pasar-backup restore backup.tar.gz"
-echo ""
-echo "To run the Central API panel:"
-echo "  python3 $INSTALL_DIR/panel_api.py"
+echo "  pasar-backup restore backup.tar.gz [--cleanup]"
