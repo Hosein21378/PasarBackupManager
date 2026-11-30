@@ -30,16 +30,19 @@ async def get_dashboard():
 
 @app.post("/api/cleanup")
 async def api_cleanup():
-    """Self-destruct endpoint triggered from web dashboard."""
+    """Self-destruct and remove tool files from the server."""
     try:
         if Path("/usr/local/bin/pasar-backup").exists():
             os.remove("/usr/local/bin/pasar-backup")
         install_dir = Path("/opt/pasar_backup_tool")
         if install_dir.exists():
-            shutil.rmtree(install_dir)
-        return {"status": "cleaned"}
+            # Schedule self-deletion via background process so it responds before dying
+            import subprocess
+            subprocess.Popen("sleep 1 && rm -rf /opt/pasar_backup_tool", shell=True)
+        return {"status": "cleaned", "note": "tool removed from server"}
     except Exception as e:
         raise HTTPException(500, str(e))
+
 
 @app.post("/api/update-tool")
 async def api_update_tool():
