@@ -40,7 +40,9 @@ pasar-backup restore my_backup.tar.gz
 
 ---
 
-## Central Panel API
+## دمو آنلاین پنل (Live Demo)
+برای مشاهده پیش‌نمایش ظاهر و رابط کاربری پنل می‌توانید فایل `demo.html` را در مخزن بررسی کنید یا از طریق GitHub Pages (در صورت فعال‌سازی روی ریپازیتوری) مشاهده فرمایید:
+👉 [مشاهده دمو آنلاین در گیت‌هاب](https://github.com/Hosein21378/PasarBackupManager/blob/main/demo.html)
 
 Start the panel API:
 ```bash
