@@ -1,0 +1,47 @@
+# PasarBackup & Restore Manager for PasarGuard Panel
+
+A robust, complete solution for managing backups, fixing token/JWT mismatches upon restore, and providing a Central Panel API + Worker Node support for uploading and distributing backups across servers.
+
+---
+
+## Features
+
+1. **JWT & Secret Key Reconciliation**: Automatically syncs JWT secrets between the database (`jwt` table) and `.env` during restore, fixing the common issue where passwords/tokens in backups are rejected by a new server.
+2. **Automatic Alembic Migrations**: Runs `alembic upgrade head` on restore so database schema mismatches (missing columns/tables) are fixed automatically.
+3. **Central Panel API & Upload**: Includes a FastAPI service to upload backup files and trigger restore remotely across worker nodes.
+4. **One-Line Installer**: Instant deployment.
+
+---
+
+## Quick Installation (One-Line)
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/YourRepo/PasarBackupManager/main/install.sh)
+```
+*(Or install locally from the cloned directory)*
+
+---
+
+## CLI Usage
+
+### Create a Backup
+```bash
+pasar-backup backup -o my_backup.tar.gz
+```
+
+### Restore a Backup (Fixes JWT & Schema automatically)
+```bash
+pasar-backup restore my_backup.tar.gz
+```
+
+---
+
+## Central Panel API
+
+Start the panel API:
+```bash
+python3 /opt/pasar_backup_tool/panel_api.py
+```
+
+- Upload backup: `POST /api/upload-backup`
+- Trigger restore: `POST /api/trigger-restore`
