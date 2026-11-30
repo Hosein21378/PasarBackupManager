@@ -26,8 +26,8 @@ fi
 # Create symlink for easy CLI usage
 sudo ln -sf "$INSTALL_DIR/manager.py" /usr/local/bin/pasar-backup
 
-# Get server IP safely
-SERVER_IP=$(curl -s --connect-timeout 3 ifconfig.me || hostname -I | awk '{print $1}')
+# Get server IPv4 explicitly (fallback to hostname/ifconfig)
+SERVER_IP=$(curl -4 -s --connect-timeout 3 ifconfig.me || hostname -I | grep -oE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)
 [ -z "$SERVER_IP" ] && SERVER_IP="YOUR_SERVER_IP"
 
 # Automatically start panel via nohup so user doesn't even need manual start
