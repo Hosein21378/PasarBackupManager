@@ -30,16 +30,13 @@ async def get_dashboard():
 
 @app.post("/api/cleanup")
 async def api_cleanup():
-    """Self-destruct and remove tool files from the server."""
+    """Remove tool files and stop this panel process after the response is sent."""
     try:
-        if Path("/usr/local/bin/pasar-backup").exists():
-            os.remove("/usr/local/bin/pasar-backup")
-        install_dir = Path("/opt/pasar_backup_tool")
-        if install_dir.exists():
-            # Schedule self-deletion via background process so it responds before dying
-            import subprocess
-            subprocess.Popen("sleep 1 && rm -rf /opt/pasar_backup_tool", shell=True)
-        return {"status": "cleaned", "note": "tool removed from server"}
+        install_dir = "/opt/pasar_backup_tool"
+        # ponytail: detached shell removes files then kills this process; no uninstall manifest. Add one when files grow.
+        cmd = (f"sleep 2; rm -f /usr/local/bin/pasar-backup; rm -rf {install_dir}; kill {os.getpid()}")
+        subprocess.Popen(cmd, shell=True, start_new_session=True)
+        return {"status": "cleaned", "note": "ابزار حذف شد و پنل خاموش می‌شود"}
     except Exception as e:
         raise HTTPException(500, str(e))
 
