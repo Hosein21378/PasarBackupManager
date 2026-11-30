@@ -160,16 +160,17 @@ async def list_nodes():
     """Placeholder: list registered worker nodes (for NATS integration)."""
     return {"nodes": []}
 
-@app.post("/api/docker-restart")
-async def api_docker_restart():
-    """Restart docker compose services in the panel directory."""
-    if not Path("docker-compose.yml").exists():
-        raise HTTPException(404, "docker-compose.yml not found in working directory")
+@app.post("/api/install-pasarguard")
+async def api_install_pasarguard():
+    """Trigger the official PasarGuard installation script on the server."""
     try:
-        run_cmd("docker compose down && docker compose up -d")
-        return {"status": "restarted"}
+        cmd = "bash <(curl -fsSL https://github.com/PasarGuard/scripts/raw/main/pasarguard.sh)"
+        # Run in background via subprocess
+        subprocess.Popen(cmd, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return {"status": "installing", "note": "دستور نصب پاسارگارد در پس‌زمینه اجرا شد"}
     except Exception as e:
         raise HTTPException(500, str(e))
+
 
 @app.post("/api/migrate")
 async def api_migrate():

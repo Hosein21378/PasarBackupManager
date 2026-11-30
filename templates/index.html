@@ -93,6 +93,10 @@
                     <span>⚡</span> ابزارها و مدیریت سریع
                 </h3>
                 <div class="space-y-3">
+                    <button onclick="installPasarGuard()" class="w-full bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-300 py-3 px-4 rounded-xl text-sm font-medium transition border border-emerald-900/50 flex items-center justify-between">
+                        <span>⚡ نصب اصلی پنل پاسارگارد</span>
+                        <span class="text-xs text-emerald-400">Install</span>
+                    </button>
                     <button onclick="restartDocker()" class="w-full bg-gray-800 hover:bg-gray-700 text-gray-200 py-3 px-4 rounded-xl text-sm font-medium transition border border-gray-700 flex items-center justify-between">
                         <span>🔄 ری‌استارت سرویس‌ها (Docker)</span>
                         <span class="text-xs text-gray-400">Docker Compose</span>
@@ -206,6 +210,19 @@
         async function createBackup() {
             logMessage('برای ایجاد بکاپ از دستور ترمینال زیر استفاده کنید:\npasar-backup backup', 'warn');
             alert('دستور ایجاد بکاپ در ترمینال:\npasar-backup backup');
+        }
+
+        async function installPasarGuard() {
+            if (!confirm('دستور نصب اصلی پنل پاسارگارد در پس‌زمینه اجرا شود؟')) return;
+            logMessage('در حال اجرای نصب پاسارگارد...', 'info');
+            try {
+                const res = await fetch('/api/install-pasarguard', { method: 'POST' });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'HTTP ' + res.status);
+                logMessage('✅ نصب پاسارگارد شروع شد: ' + data.note, 'success');
+            } catch (e) {
+                logMessage('❌ خطا در نصب: ' + e.message, 'error');
+            }
         }
 
         async function restartDocker() {
